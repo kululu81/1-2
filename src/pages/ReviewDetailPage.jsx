@@ -7,6 +7,9 @@ import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import PageHeading from '../components/PageHeading'
+import StarRating from '../components/StarRating'
+import { getMovieArchiveForReview } from '../data/movieArchive'
+import '../components/MovieArchive.css'
 
 function ReviewDetailPage() {
   const { id } = useParams()
@@ -26,6 +29,8 @@ function ReviewDetailPage() {
     )
   }
 
+  const archive = getMovieArchiveForReview(review.id)
+
   async function handleDelete() {
     setDeleting(true)
     setDeleteError(null)
@@ -40,14 +45,38 @@ function ReviewDetailPage() {
   }
 
   return (
-    <div>
+    <div className="review-detail">
       <PageHeading title={review.title} />
-      <p>★ {review.rating} / 5</p>
+      <p>
+        <StarRating rating={review.rating} />
+      </p>
       <p>
         장르: {review.genre ?? '미지정'} · 본 날짜:{' '}
         {review.watched_at ?? '미지정'}
       </p>
+      {archive && (
+        <div className="review-detail__archive">
+          <img
+            className="review-detail__poster"
+            src={`/${archive.movie.poster.replace(/^\/+/, '')}`}
+            alt={`${review.title} 포스터`}
+          />
+          <div className="review-detail__metadata">
+            {archive.movie.isLifeMovie && (
+              <span className="review-detail__badge">인생영화</span>
+            )}
+          </div>
+        </div>
+      )}
       <p style={{ whiteSpace: 'pre-wrap' }}>{review.content}</p>
+      {archive?.movieReview?.longReview && (
+        <section className="review-detail__long-review">
+          <h2>추가 감상</h2>
+          <p style={{ whiteSpace: 'pre-wrap' }}>
+            {archive.movieReview.longReview}
+          </p>
+        </section>
+      )}
 
       {deleteError && (
         <p role="alert" style={{ color: 'crimson' }}>
