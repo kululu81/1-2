@@ -1,12 +1,45 @@
-import { useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useReviewDetail } from '../hooks/useReviewDetail'
+import { updateReview } from '../lib/reviewsApi'
+import ReviewForm from '../components/ReviewForm'
+import Loading from '../components/Loading'
+import ErrorState from '../components/ErrorState'
+import EmptyState from '../components/EmptyState'
 
 function ReviewEditPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { review, loading, error, refetch } = useReviewDetail(id)
+
+  if (loading) return <Loading />
+  if (error) return <ErrorState onRetry={refetch} />
+  if (!review) {
+    return (
+      <EmptyState message="리뷰를 찾을 수 없습니다.">
+        <Link to="/reviews">목록으로 돌아가기</Link>
+      </EmptyState>
+    )
+  }
+
+  async function handleUpdate(values) {
+    await updateReview(id, values)
+    navigate(`/reviews/${id}`)
+  }
 
   return (
     <div>
       <h1>리뷰 수정</h1>
-      <p>리뷰 ID: {id}</p>
+      <ReviewForm
+        initialValues={{
+          title: review.title,
+          rating: String(review.rating),
+          content: review.content,
+          genre: review.genre ?? '',
+          watched_at: review.watched_at ?? '',
+        }}
+        submitLabel="수정"
+        onSubmit={handleUpdate}
+      />
     </div>
   )
 }
