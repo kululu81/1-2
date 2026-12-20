@@ -412,3 +412,29 @@ React Router의 하위 경로에 직접 접근하거나 새로고침할 때도 �
 실제 배포 주소에서 홈, 리뷰 목록, 리뷰 작성, Not Found 화면과 Supabase CRUD 기능을 확인했습니다.
 
 환경 변수의 실제 값은 Vercel 프로젝트 설정에만 입력하며 문서나 저장소에 기록하지 않습니다.
+
+### Production CRUD 실행 화면
+
+Vercel Production 환경에서 리뷰 등록·조회·수정·삭제 기능을 직접 실행하고 다음 화면을 캡처했습니다.
+
+**1. 리뷰 등록 화면 (Create)**
+
+![리뷰 작성 화면](public/images/01-review-create.png)
+
+**2. 리뷰 목록 화면 (Read - List)**
+
+![리뷰 목록 화면](public/images/02-review-list.png)
+
+**3. 리뷰 상세 화면 (Read - Detail)**
+
+![리뷰 상세 화면](public/images/03-review-detail.png)
+
+**4. 리뷰 수정 화면 (Update)**
+
+![리뷰 수정 화면](public/images/04-review-edit.png)
+
+**5. 리뷰 삭제 후 목록 화면 (Delete)**
+
+![리뷰 삭제 확인 화면](public/images/05-review-delete.png)
+
+위 화면은 실제 Vercel 배포 사이트에서 CRUD 기능을 수행한 결과입니다.
