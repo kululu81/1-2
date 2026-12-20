@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import StarRating from './StarRating'
+import { getMoviePosterForReview } from '../data/movieArchive'
 import './MovieArchive.css'
 
 function MovieCard({ review, archive = null }) {
-  const posterPath = archive?.movie.poster
-    ? `/${archive.movie.poster.replace(/^\/+/, '')}`
-    : null
+  const posterPath = getMoviePosterForReview(review, archive)
 
   return (
     <Link

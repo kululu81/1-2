@@ -8,11 +8,75 @@ import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import PageHeading from '../components/PageHeading'
 import StarRating from '../components/StarRating'
-import { getMovieArchiveForReview } from '../data/movieArchive'
+import {
+  getLocalArchiveReview,
+  getMovieArchiveForReview,
+  getMoviePosterForReview,
+} from '../data/movieArchive'
 import '../components/MovieArchive.css'
 
 function ReviewDetailPage() {
   const { id } = useParams()
+
+  if (id?.startsWith('archive:')) {
+    return <LocalArchiveDetailPage movieId={id.slice('archive:'.length)} />
+  }
+
+  return <SupabaseReviewDetailPage id={id} />
+}
+
+function LocalArchiveDetailPage({ movieId }) {
+  const entry = getLocalArchiveReview(movieId)
+
+  if (!entry) {
+    return (
+      <EmptyState message="리뷰를 찾을 수 없습니다.">
+        <Link to="/reviews">목록으로 돌아가기</Link>
+      </EmptyState>
+    )
+  }
+
+  const { review, archive } = entry
+  const posterPath = getMoviePosterForReview(review, archive)
+
+  return (
+    <div className="review-detail">
+      <PageHeading title={review.title} />
+      <p>
+        <StarRating rating={review.rating} />
+      </p>
+      <p>장르: 미지정 · 본 날짜: 미지정</p>
+      {posterPath && (
+        <div className="review-detail__archive">
+          <img
+            className="review-detail__poster"
+            src={posterPath}
+            alt={`${review.title} 포스터`}
+          />
+          <div className="review-detail__metadata">
+            {archive?.movie.isLifeMovie && (
+              <span className="review-detail__badge">인생영화</span>
+            )}
+          </div>
+        </div>
+      )}
+      <p style={{ whiteSpace: 'pre-wrap' }}>{review.content}</p>
+      {archive.movieReview?.longReview && (
+        <section className="review-detail__long-review">
+          <h2>추가 감상</h2>
+          <p style={{ whiteSpace: 'pre-wrap' }}>
+            {archive.movieReview.longReview}
+          </p>
+        </section>
+      )}
+      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+        <Link to="/reviews">목록으로</Link>
+      </div>
+    </div>
+  )
+}
+
+function SupabaseReviewDetailPage({ id }) {
   const navigate = useNavigate()
   const { review, loading, error, refetch } = useReviewDetail(id)
   const [confirming, setConfirming] = useState(false)
@@ -30,6 +94,7 @@ function ReviewDetailPage() {
   }
 
   const archive = getMovieArchiveForReview(review.id)
+  const posterPath = getMoviePosterForReview(review, archive)
 
   async function handleDelete() {
     setDeleting(true)
@@ -54,15 +119,15 @@ function ReviewDetailPage() {
         장르: {review.genre ?? '미지정'} · 본 날짜:{' '}
         {review.watched_at ?? '미지정'}
       </p>
-      {archive && (
+      {posterPath && (
         <div className="review-detail__archive">
           <img
             className="review-detail__poster"
-            src={`/${archive.movie.poster.replace(/^\/+/, '')}`}
+            src={posterPath}
             alt={`${review.title} 포스터`}
           />
           <div className="review-detail__metadata">
-            {archive.movie.isLifeMovie && (
+            {archive?.movie.isLifeMovie && (
               <span className="review-detail__badge">인생영화</span>
             )}
           </div>

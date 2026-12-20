@@ -165,14 +165,14 @@
     "id": "community-avengers-doomsday",
     "title": "어벤져스: 둠스데이",
     "poster": "images/avengers-doomsday.jpg",
-    "status": "upcoming",
+    "status": "watched",
     "isLifeMovie": false
   },
   {
     "id": "community-dune-part-three",
     "title": "듄: 파트 3",
     "poster": "images/dune-part-three.jpg",
-    "status": "upcoming",
+    "status": "watched",
     "isLifeMovie": false
   },
   {

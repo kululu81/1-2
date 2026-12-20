@@ -9,6 +9,19 @@ import PageHeading from '../components/PageHeading'
 
 function ReviewEditPage() {
   const { id } = useParams()
+
+  if (id?.startsWith('archive:')) {
+    return (
+      <EmptyState message="로컬 아카이브 영화는 수정할 수 없습니다.">
+        <Link to={`/reviews/${id}`}>상세로 돌아가기</Link>
+      </EmptyState>
+    )
+  }
+
+  return <SupabaseReviewEditPage id={id} />
+}
+
+function SupabaseReviewEditPage({ id }) {
   const navigate = useNavigate()
   const { review, loading, error, refetch } = useReviewDetail(id)
 
