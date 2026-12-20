@@ -4,6 +4,9 @@ import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import PageHeading from '../components/PageHeading'
+import MovieCard from '../components/MovieCard'
+import { getMovieArchiveForReview } from '../data/movieArchive'
+import '../components/MovieArchive.css'
 
 function ReviewListPage() {
   const { reviews, loading, error, refetch } = useReviews()
@@ -19,13 +22,15 @@ function ReviewListPage() {
   }
 
   return (
-    <div>
+    <div className="review-list">
       <PageHeading title="리뷰 목록" />
-      <ul>
+      <ul className="review-list__grid">
         {reviews.map((review) => (
           <li key={review.id}>
-            <Link to={`/reviews/${review.id}`}>{review.title}</Link> ★
-            {review.rating}
+            <MovieCard
+              review={review}
+              archive={getMovieArchiveForReview(review.id)}
+            />
           </li>
         ))}
       </ul>
