@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useReviewDetail } from '../hooks/useReviewDetail'
@@ -6,7 +7,6 @@ import Button from '../components/Button'
 import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
-import PageHeading from '../components/PageHeading'
 import StarRating from '../components/StarRating'
 import {
   getLocalArchiveReview,
@@ -25,6 +25,83 @@ function ReviewDetailPage() {
   return <SupabaseReviewDetailPage id={id} />
 }
 
+function MovieArchiveLayout({
+  review,
+  archive,
+  posterPath,
+  children,
+}) {
+  return (
+    <article className="review-detail">
+      <header className="review-detail__header">
+        <p className="review-detail__eyebrow">
+          MY MOVIE ARCHIVE <span>·</span> FILM RECORD
+        </p>
+        <h1 className="review-detail__title">{review.title}</h1>
+        <p className="review-detail__subtitle">
+          A PERSONAL RECORD OF CINEMA
+        </p>
+      </header>
+
+      <section className="review-detail__hero">
+        {posterPath ? (
+          <img
+            className="review-detail__poster"
+            src={posterPath}
+            alt={`${review.title} 포스터`}
+          />
+        ) : (
+          <div className="review-detail__poster-placeholder">
+            NO POSTER
+          </div>
+        )}
+
+        <div className="review-detail__metadata">
+          <p className="review-detail__section-label">FILM INFORMATION</p>
+
+          {archive?.movie.isLifeMovie && (
+            <span className="review-detail__badge">LIFE MOVIE</span>
+          )}
+
+          <div className="review-detail__rating">
+            <StarRating rating={review.rating} />
+          </div>
+
+          <dl className="review-detail__info">
+            <div>
+              <dt>GENRE</dt>
+              <dd>{review.genre || '미지정'}</dd>
+            </div>
+            <div>
+              <dt>WATCHED DATE</dt>
+              <dd>{review.watched_at || '미지정'}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="review-detail__note">
+        <p className="review-detail__section-label">MY FILM NOTE</p>
+        <p className="review-detail__content">{review.content}</p>
+      </section>
+
+      {archive?.movieReview?.longReview && (
+        <section className="review-detail__long-review">
+          <p className="review-detail__section-label">
+            ADDITIONAL REVIEW
+          </p>
+          <h2>영화에 대한 조금 더 깊은 기록</h2>
+          <p className="review-detail__content">
+            {archive.movieReview.longReview}
+          </p>
+        </section>
+      )}
+
+      {children}
+    </article>
+  )
+}
+
 function LocalArchiveDetailPage({ movieId }) {
   const entry = getLocalArchiveReview(movieId)
 
@@ -40,39 +117,17 @@ function LocalArchiveDetailPage({ movieId }) {
   const posterPath = getMoviePosterForReview(review, archive)
 
   return (
-    <div className="review-detail">
-      <PageHeading title={review.title} />
-      <p>
-        <StarRating rating={review.rating} />
-      </p>
-      <p>장르: 미지정 · 본 날짜: 미지정</p>
-      {posterPath && (
-        <div className="review-detail__archive">
-          <img
-            className="review-detail__poster"
-            src={posterPath}
-            alt={`${review.title} 포스터`}
-          />
-          <div className="review-detail__metadata">
-            {archive?.movie.isLifeMovie && (
-              <span className="review-detail__badge">인생영화</span>
-            )}
-          </div>
-        </div>
-      )}
-      <p style={{ whiteSpace: 'pre-wrap' }}>{review.content}</p>
-      {archive.movieReview?.longReview && (
-        <section className="review-detail__long-review">
-          <h2>추가 감상</h2>
-          <p style={{ whiteSpace: 'pre-wrap' }}>
-            {archive.movieReview.longReview}
-          </p>
-        </section>
-      )}
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-        <Link to="/reviews">목록으로</Link>
+    <MovieArchiveLayout
+      review={review}
+      archive={archive}
+      posterPath={posterPath}
+    >
+      <div className="review-detail__actions">
+        <Link className="review-detail__back" to="/reviews">
+          목록으로 돌아가기
+        </Link>
       </div>
-    </div>
+    </MovieArchiveLayout>
   )
 }
 
@@ -85,6 +140,7 @@ function SupabaseReviewDetailPage({ id }) {
 
   if (loading) return <Loading />
   if (error) return <ErrorState onRetry={refetch} />
+
   if (!review) {
     return (
       <EmptyState message="리뷰를 찾을 수 없습니다.">
@@ -110,74 +166,64 @@ function SupabaseReviewDetailPage({ id }) {
   }
 
   return (
-    <div className="review-detail">
-      <PageHeading title={review.title} />
-      <p>
-        <StarRating rating={review.rating} />
-      </p>
-      <p>
-        장르: {review.genre ?? '미지정'} · 본 날짜:{' '}
-        {review.watched_at ?? '미지정'}
-      </p>
-      {posterPath && (
-        <div className="review-detail__archive">
-          <img
-            className="review-detail__poster"
-            src={posterPath}
-            alt={`${review.title} 포스터`}
-          />
-          <div className="review-detail__metadata">
-            {archive?.movie.isLifeMovie && (
-              <span className="review-detail__badge">인생영화</span>
-            )}
-          </div>
-        </div>
-      )}
-      <p style={{ whiteSpace: 'pre-wrap' }}>{review.content}</p>
-      {archive?.movieReview?.longReview && (
-        <section className="review-detail__long-review">
-          <h2>추가 감상</h2>
-          <p style={{ whiteSpace: 'pre-wrap' }}>
-            {archive.movieReview.longReview}
-          </p>
-        </section>
-      )}
-
+    <MovieArchiveLayout
+      review={review}
+      archive={archive}
+      posterPath={posterPath}
+    >
       {deleteError && (
-        <p role="alert" style={{ color: 'crimson' }}>
+        <p className="review-detail__error" role="alert">
           {deleteError}
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-        <Link to={`/reviews/${review.id}/edit`}>수정</Link>
-        <Link to="/reviews">목록으로</Link>
+      <div className="review-detail__actions">
+        <Link
+          className="review-detail__back"
+          to="/reviews"
+        >
+          목록으로 돌아가기
+        </Link>
 
-        {confirming ? (
-          <>
-            <span>정말 삭제할까요?</span>
+        <div className="review-detail__action-buttons">
+          <Link
+            className="review-detail__edit"
+            to={`/reviews/${review.id}/edit`}
+          >
+            수정
+          </Link>
+
+          {confirming ? (
+            <>
+              <span className="review-detail__confirm-text">
+                정말 삭제할까요?
+              </span>
+              <Button
+                variant="danger"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? '삭제 중...' : '삭제 확인'}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setConfirming(false)}
+                disabled={deleting}
+              >
+                취소
+              </Button>
+            </>
+          ) : (
             <Button
               variant="danger"
-              onClick={handleDelete}
-              disabled={deleting}
+              onClick={() => setConfirming(true)}
             >
-              {deleting ? '삭제 중...' : '삭제 확인'}
+              삭제
             </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setConfirming(false)}
-              disabled={deleting}
-            >
-              취소
-            </Button>
-          </>
-        ) : (
-          <Button variant="danger" onClick={() => setConfirming(true)}>
-            삭제
-          </Button>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </MovieArchiveLayout>
   )
 }
 

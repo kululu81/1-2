@@ -27,6 +27,21 @@ const titlePosters = new Map([
   ['인사이드 아웃 2', '/images/inside-out-2.jpg'],
 ])
 
+export function formatMovieMeta(movie) {
+  const genreText = movie?.genre || '미분류'
+  const watchedDate = movie?.watched_at ?? movie?.watchedAt ?? null
+  const dateText =
+    movie?.status === 'upcoming' || !watchedDate
+      ? '개봉 예정'
+      : `${watchedDate} (개봉일 기준)`
+
+  return {
+    genreText,
+    watchedDate,
+    dateText,
+  }
+}
+
 export function getMovieArchiveForReview(reviewUuid) {
   if (typeof reviewUuid !== 'string') return null
 
@@ -49,6 +64,7 @@ export function getLocalArchiveReview(movieId) {
   if (!movie) return null
 
   const movieReview = movieReviews[movieId] ?? null
+  const { watchedDate } = formatMovieMeta(movie)
 
   return {
     review: {
@@ -56,8 +72,8 @@ export function getLocalArchiveReview(movieId) {
       title: movie.title,
       rating: movieReview?.rating ?? null,
       content: movieReview?.shortReview ?? '',
-      genre: null,
-      watched_at: null,
+      genre: movie.genre ?? null,
+      watched_at: watchedDate,
     },
     archive: { movie, movieReview },
   }
