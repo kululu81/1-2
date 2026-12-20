@@ -1,3 +1,4 @@
+
 import { useNavigate } from 'react-router-dom'
 import ReviewForm from '../components/ReviewForm'
 import { createReview } from '../lib/reviewsApi'
@@ -12,7 +13,15 @@ function ReviewNewPage() {
   }
 
   return (
-    <div>
+    <div
+      style={{
+        width: '100%',
+        maxWidth: '480px',
+        margin: '0 auto',
+        padding: '0 16px',
+        boxSizing: 'border-box',
+      }}
+    >
       <PageHeading title="리뷰 작성" />
       <ReviewForm submitLabel="등록" onSubmit={handleCreate} />
     </div>

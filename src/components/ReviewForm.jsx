@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import Input from './Input'
 import Button from './Button'
@@ -72,7 +73,15 @@ function ReviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '480px' }}>
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      style={{
+        width: '100%',
+        maxWidth: '480px',
+        margin: '0 auto',
+      }}
+    >
       {submitError && (
         <p role="alert" style={{ color: 'crimson' }}>
           {submitError}
@@ -86,6 +95,7 @@ function ReviewForm({
         onChange={handleChange}
         error={errors.title}
       />
+
       <Input
         label="별점 (1~5)"
         name="rating"
@@ -96,6 +106,7 @@ function ReviewForm({
         onChange={handleChange}
         error={errors.rating}
       />
+
       <Input
         label="리뷰 내용"
         name="content"
@@ -105,12 +116,14 @@ function ReviewForm({
         onChange={handleChange}
         error={errors.content}
       />
+
       <Input
         label="장르 (선택)"
         name="genre"
         value={values.genre}
         onChange={handleChange}
       />
+
       <Input
         label="본 날짜 (선택)"
         name="watched_at"

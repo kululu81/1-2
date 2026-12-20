@@ -5,11 +5,33 @@ import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import MovieCard from '../components/MovieCard'
+import movies from '../data/movies.json'
 import {
   getLocalArchiveReviews,
   getMovieArchiveForReview,
 } from '../data/movieArchive'
 import '../components/MovieArchive.css'
+
+const movieOrder = new Map(
+  movies.map((movie, index) => [movie.id, index]),
+)
+
+function getWatchedDate(entry) {
+  return (
+    entry.review.watched_at ??
+    entry.review.watchedAt ??
+    entry.archive?.movie?.watched_at ??
+    entry.archive?.movie?.watchedAt ??
+    ''
+  )
+}
+
+function getDateValue(entry) {
+  const date = getWatchedDate(entry)
+  const timestamp = date ? new Date(date).getTime() : 0
+
+  return Number.isNaN(timestamp) ? 0 : timestamp
+}
 
 function ReviewListPage() {
   const { reviews, loading, error, refetch } = useReviews()
@@ -22,10 +44,39 @@ function ReviewListPage() {
     ...getLocalArchiveReviews(reviews),
   ]
 
+  const sortedEntries = entries
+    .map((entry, index) => ({
+      ...entry,
+      originalIndex: index,
+    }))
+    .sort((a, b) => {
+      const aIsLifeMovie = a.archive?.movie?.isLifeMovie
+      const bIsLifeMovie = b.archive?.movie?.isLifeMovie
+
+      // 인생영화를 가장 먼저 배치
+      if (aIsLifeMovie !== bIsLifeMovie) {
+        return aIsLifeMovie ? -1 : 1
+      }
+
+      // 인생영화끼리는 movies.json 순서 유지
+      if (aIsLifeMovie && bIsLifeMovie) {
+        const aOrder = movieOrder.get(a.archive.movie.id) ?? Infinity
+        const bOrder = movieOrder.get(b.archive.movie.id) ?? Infinity
+
+        return aOrder - bOrder
+      }
+
+      // 나머지 영화는 날짜 최신순
+      const dateDifference = getDateValue(b) - getDateValue(a)
+
+      // 날짜가 같으면 기존 순서 유지
+      return dateDifference || a.originalIndex - b.originalIndex
+    })
+
   if (loading) return <Loading />
   if (error) return <ErrorState onRetry={refetch} />
 
-  if (entries.length === 0) {
+  if (sortedEntries.length === 0) {
     return (
       <EmptyState message="아직 작성한 리뷰가 없습니다.">
         <Link to="/reviews/new">첫 리뷰 작성하기</Link>
@@ -56,7 +107,7 @@ function ReviewListPage() {
         </div>
 
         <ul className="review-list__grid">
-          {entries.map(({ review, archive }) => (
+          {sortedEntries.map(({ review, archive }) => (
             <li key={review.id}>
               <MovieCard
                 review={review}
@@ -68,7 +119,7 @@ function ReviewListPage() {
 
         <div className="review-list__summary">
           <span>MY FILM COLLECTION</span>
-          <span>총 {entries.length}편의 영화</span>
+          <span>총 {sortedEntries.length}편의 영화</span>
         </div>
       </section>
     </main>

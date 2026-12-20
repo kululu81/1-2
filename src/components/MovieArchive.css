@@ -705,3 +705,346 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* ========================================
+   HOME - MY CINEMA JOURNAL
+======================================== */
+
+.home-page {
+  --archive-paper: #f3efe5;
+  --archive-white: #fffdf8;
+  --archive-brown: #80664f;
+  --archive-navy: #202c38;
+  --archive-text: #302e2a;
+  --archive-muted: #81796e;
+  --archive-line: #c9bdad;
+
+  box-sizing: border-box;
+  width: min(100% - 48px, 1100px);
+  margin: 0 auto;
+  padding: 36px;
+  color: var(--archive-text);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(128, 102, 79, 0.025) 0,
+      rgba(128, 102, 79, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    var(--archive-paper);
+  border: 1px solid var(--archive-line);
+  box-shadow: 0 8px 28px rgba(48, 46, 42, 0.08);
+}
+
+.home-page__header {
+  padding: 34px 20px 38px;
+  text-align: center;
+  border-bottom: 1px solid var(--archive-line);
+}
+
+.home-page__eyebrow {
+  margin: 0 0 18px;
+  color: var(--archive-brown);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.home-page__header h1 {
+  margin: 0;
+  color: var(--archive-navy);
+  font-family: Georgia, "Noto Serif KR", "Batang", serif;
+  font-size: clamp(28px, 5vw, 44px);
+  letter-spacing: 0.06em;
+}
+
+.home-page__description {
+  margin: 20px 0 14px;
+  color: var(--archive-muted);
+  font-family: Georgia, "Noto Serif KR", "Batang", serif;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.home-page__ornament {
+  color: var(--archive-brown);
+  font-size: 15px;
+}
+
+.home-page__content {
+  padding-top: 12px;
+}
+
+.home-shelf {
+  padding: 30px 0;
+  border-bottom: 1px solid var(--archive-line);
+}
+
+.home-shelf__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--archive-line);
+}
+
+.home-shelf__eyebrow {
+  margin: 0 0 7px;
+  color: var(--archive-brown);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.home-shelf__heading h2 {
+  margin: 0;
+  color: var(--archive-navy);
+  font-family: Georgia, "Noto Serif KR", "Batang", serif;
+  font-size: 21px;
+}
+
+.home-shelf__heading > span {
+  flex: 0 0 auto;
+  color: var(--archive-muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.home-shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-shelf__item {
+  min-width: 0;
+}
+
+.home-shelf__poster {
+  position: relative;
+  display: grid;
+  aspect-ratio: 2 / 3;
+  place-items: center;
+  overflow: hidden;
+  color: var(--archive-muted);
+  background: #e8e0d3;
+  border: 5px solid var(--archive-white);
+  outline: 1px solid var(--archive-line);
+  box-shadow: 0 3px 10px rgba(48, 46, 42, 0.09);
+}
+
+.home-shelf__poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.home-shelf__item:hover .home-shelf__poster img {
+  transform: scale(1.035);
+}
+
+.home-shelf__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 5px 7px;
+  color: var(--archive-white);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: var(--archive-brown);
+}
+
+.home-shelf__info {
+  padding: 12px 2px 0;
+}
+
+.home-shelf__info h3 {
+  margin: 0 0 7px;
+  color: var(--archive-navy);
+  font-family: Georgia, "Noto Serif KR", "Batang", serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.home-shelf__info p,
+.home-shelf__info > span {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--archive-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.home-shelf__empty {
+  padding: 24px 0;
+  color: var(--archive-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.home-page__footer {
+  padding-top: 30px;
+  text-align: center;
+}
+
+.home-page__footer a {
+  display: inline-block;
+  padding: 11px 22px;
+  color: var(--archive-white);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--archive-brown);
+  border: 1px solid var(--archive-brown);
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.home-page__footer a:hover {
+  color: var(--archive-brown);
+  background: var(--archive-white);
+}
+
+.home-page__footer a:focus-visible {
+  outline: 3px solid var(--archive-navy);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .home-page {
+    width: calc(100% - 20px);
+    padding: 20px 14px;
+  }
+
+  .home-page__header {
+    padding: 26px 8px 30px;
+  }
+
+  .home-page__description {
+    font-size: 13px;
+  }
+
+  .home-shelf {
+    padding: 24px 0;
+  }
+
+  .home-shelf__heading h2 {
+    font-size: 18px;
+  }
+
+  .home-shelf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .home-shelf__info h3 {
+    font-size: 14px;
+  }
+}
+
+
+/* 인생영화 3편 전체 너비 사용 */
+.home-shelf--life {
+  width: 100%;
+}
+
+.home-shelf--life .home-shelf__grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-shelf--life .home-shelf__item {
+  width: 100%;
+  min-width: 0;
+}
+
+.home-shelf--life .home-shelf__poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+
+@media (max-width: 560px) {
+  .home-shelf--life .home-shelf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+
+/* 홈 화면 영화 정보 가운데 정렬 */
+.home-shelf__info {
+  align-items: center;
+  text-align: center;
+}
+
+.home-shelf__info h3 {
+  width: 100%;
+  text-align: center;
+}
+
+.home-shelf__info p,
+.home-shelf__info > span {
+  width: 100%;
+  text-align: center;
+}
+
+
+/* 전체 영화 리뷰 카드 가운데 정렬 */
+.movie-card__content {
+  align-items: center;
+  text-align: center;
+}
+
+.movie-card__title-row {
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.movie-card__title {
+  width: 100%;
+  text-align: center;
+}
+
+.movie-card__review {
+  width: 100%;
+  text-align: center;
+}
+
+.movie-card__link-label {
+  text-align: center;
+}
+
+
+/* LIFE MOVIE 실링왁스 */
+.home-shelf__seal {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  width: 82px;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(40, 20, 15, 0.28));
+}
+
+@media (max-width: 560px) {
+  .home-shelf__seal {
+    top: 5px;
+    left: 5px;
+    width: 62px;
+  }
+}
