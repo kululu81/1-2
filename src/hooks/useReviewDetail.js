@@ -2,14 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 export function useReviewDetail(id) {
-  const [review, setReview] = useState(null)
+  const [result, setResult] = useState({ id, review: null, error: null })
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   const refetch = useCallback(() => {
     setLoading(true)
-    setError(null)
+    setResult((current) => ({ ...current, error: null }))
     setReloadKey((key) => key + 1)
   }, [])
 
@@ -17,20 +16,39 @@ export function useReviewDetail(id) {
     let ignore = false
 
     async function load() {
-      const { data, error } = await supabase
-        .from('reviews')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle()
+      setLoading(true)
+      setResult((current) =>
+        current.id === id ? current : { id, review: null, error: null },
+      )
 
-      if (ignore) return
+      try {
+        const { data, error } = await supabase
+          .from('reviews')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle()
 
-      if (error) {
-        setError(error.message)
-      } else {
-        setReview(data)
+        if (ignore) return
+
+        if (error) {
+          setResult((current) => ({
+            id,
+            review: current.id === id ? current.review : null,
+            error: error.message,
+          }))
+        } else {
+          setResult({ id, review: data, error: null })
+        }
+      } catch (exception) {
+        if (ignore) return
+        setResult((current) => ({
+          id,
+          review: current.id === id ? current.review : null,
+          error: exception instanceof Error ? exception.message : String(exception),
+        }))
+      } finally {
+        if (!ignore) setLoading(false)
       }
-      setLoading(false)
     }
 
     load()
@@ -40,5 +58,12 @@ export function useReviewDetail(id) {
     }
   }, [id, reloadKey])
 
-  return { review, loading, error, refetch }
+  const hasCurrentResult = result.id === id
+
+  return {
+    review: hasCurrentResult ? result.review : null,
+    loading: loading || !hasCurrentResult,
+    error: hasCurrentResult ? result.error : null,
+    refetch,
+  }
 }

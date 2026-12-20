@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import ReviewForm from '../components/ReviewForm'
 import { createReview } from '../lib/reviewsApi'
+import PageHeading from '../components/PageHeading'
 
 function ReviewNewPage() {
   const navigate = useNavigate()
@@ -12,7 +13,7 @@ function ReviewNewPage() {
 
   return (
     <div>
-      <h1>리뷰 작성</h1>
+      <PageHeading title="리뷰 작성" />
       <ReviewForm submitLabel="등록" onSubmit={handleCreate} />
     </div>
   )

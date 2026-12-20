@@ -5,6 +5,7 @@ import ReviewForm from '../components/ReviewForm'
 import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
+import PageHeading from '../components/PageHeading'
 
 function ReviewEditPage() {
   const { id } = useParams()
@@ -28,7 +29,7 @@ function ReviewEditPage() {
 
   return (
     <div>
-      <h1>리뷰 수정</h1>
+      <PageHeading title="리뷰 수정" />
       <ReviewForm
         initialValues={{
           title: review.title,

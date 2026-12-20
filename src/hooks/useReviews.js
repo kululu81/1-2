@@ -18,20 +18,26 @@ export function useReviews() {
     let ignore = false
 
     async function load() {
-      const { data, error } = await supabase
-        .from('reviews')
-        .select('*')
-        .order('created_at', { ascending: false })
+      try {
+        const { data, error } = await supabase
+          .from('reviews')
+          .select('*')
+          .order('created_at', { ascending: false })
 
-      // 컴포넌트가 사라졌거나 더 최신 요청이 시작됐다면 결과를 버린다
-      if (ignore) return
+        // 컴포넌트가 사라졌거나 더 최신 요청이 시작됐다면 결과를 버린다
+        if (ignore) return
 
-      if (error) {
-        setError(error.message)
-      } else {
-        setReviews(data)
+        if (error) {
+          setError(error.message)
+        } else {
+          setReviews(data)
+        }
+      } catch (exception) {
+        if (ignore) return
+        setError(exception instanceof Error ? exception.message : String(exception))
+      } finally {
+        if (!ignore) setLoading(false)
       }
-      setLoading(false)
     }
 
     load()
